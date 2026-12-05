@@ -56,12 +56,15 @@ button,input{font:inherit;color:inherit}
 .zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.94);color:#1d1f22;font:600 22px/1 Archivo,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .zoom button:hover{background:#fff}
+.stage.full{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;border-radius:0;z-index:1000}
+.stage:fullscreen{width:100vw;height:100vh;border-radius:0}
+body.nofl{overflow:hidden}
 </style>
 <main class="wrap">
   <div class="stage" id="stage">
     <div id="load">Chargement de la maquette…</div>
     <div id="labels"></div>
-    <div class="zoom"><button id="zIn" type="button" aria-label="Zoomer" title="Zoomer">+</button><button id="zOut" type="button" aria-label="Dézoomer" title="Dézoomer">−</button><button id="zReset" type="button" aria-label="Réinitialiser la vue" title="Réinitialiser la vue">⟲</button></div>
+    <div class="zoom"><button id="zIn" type="button" aria-label="Zoomer" title="Zoomer">+</button><button id="zOut" type="button" aria-label="Dézoomer" title="Dézoomer">−</button><button id="zReset" type="button" aria-label="Réinitialiser la vue" title="Réinitialiser la vue">⟲</button><button id="zFull" type="button" aria-label="Plein écran" title="Plein écran">⛶</button></div>
     <div class="hint">Glisser : tourner · pincer : zoomer</div>
   </div>
 
@@ -353,7 +356,16 @@ function view(v){mode=v;const cx=HX+4.8,cz=HZ+7.25;
  fly(c.toArray(),P[3])}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
 function zoom(k){const d=C.position.clone().sub(O.target);const n=Math.min(O.maxDistance,Math.max(O.minDistance,d.length()*k));fly(O.target.clone().add(d.setLength(n)).toArray(),O.target.toArray())}
-$('#zIn').addEventListener('click',()=>zoom(.75));$('#zOut').addEventListener('click',()=>zoom(1.33));$('#zReset').addEventListener('click',()=>view(mode));
+$('#zIn').addEventListener('click',()=>zoom(.75));
+const fb_=$('#zFull');let fake=false;
+function fsIcon(){const on=!!document.fullscreenElement||fake;fb_.textContent=on?'✕':'⛶';fb_.title=fb_.ariaLabel=on?'Quitter le plein écran':'Plein écran'}
+function setFake(on){fake=on;stage.classList.toggle('full',on);document.body.classList.toggle('nofl',on);fsIcon()}
+fb_.addEventListener('click',async()=>{
+ if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+ if(fake){setFake(false);return}
+ try{if(!stage.requestFullscreen)throw 0;await stage.requestFullscreen()}catch(e){setFake(true)}});
+document.addEventListener('fullscreenchange',fsIcon);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fake)setFake(false)});$('#zOut').addEventListener('click',()=>zoom(1.33));$('#zReset').addEventListener('click',()=>view(mode));
 
 const num=(el,lo,hi,d)=>{const n=parseFloat(el.value);const v=isNaN(n)?d:Math.min(hi,Math.max(lo,n));el.value=v;return v};
 ['#inW','#inL'].forEach(id=>$(id).addEventListener('change',()=>{W=num($('#inW'),11,40,15);L=num($('#inL'),24,100,50);terrain();apply();if(mode==='terrain')view('terrain')}));
