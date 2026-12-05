@@ -147,7 +147,7 @@ Le projet :
 - Maison moderne à toit plat de 9,6 m × 14,5 m, rez-de-chaussée + étage.
 - Façade principale (longueur gauche) : porte d'entrée et grande baie vitrée de 3 vitres sur deux niveaux.
 - Rez-de-chaussée : entrée, chambre 1, WC (porte à côté de la chambre), rangement, cuisine ouverte, salon, salle à manger en double hauteur, escalier contre le mur arrière.
-- Étage : 3 chambres d'environ 17 m², salle d'eau avec douche à l'italienne, placard, mezzanine et passerelle avec vue sur le rez-de-chaussée, balcons pour les chambres 3 et 4.
+- Étage : chambres 2 et 3 d'environ 19 m², suite parentale (chambre 4) avec dressing et balcon, salle d'eau avec douche à l'italienne, placard, mezzanine et passerelle avec vue sur la salle à manger, balcon pour la chambre 3.
 
 Mes modifications et idées :
 [Écris ici ce que tu veux changer]
@@ -173,14 +173,14 @@ const ROOMS=[
  {f:0,n:'Chambre 1',x:2,z:2.2,a:17.6},{f:0,n:'Entrée',x:8.1,z:2.2,a:17.4},{f:0,n:'WC',x:4.7,z:1.4,a:3.9},
  {f:0,n:'Rangement',x:6,z:1.4,a:3.4},{f:0,n:'Cuisine ouverte',x:2.1,z:6.4,a:15.1},{f:0,n:'Salon',x:2.1,z:13.4,a:27.3},
  {f:0,n:'Salle à manger · double hauteur',x:7.4,z:6.6,a:54.5},
- {f:1,n:'Chambre 2',x:2.4,z:1.9,a:17.3},{f:1,n:'Chambre 3',x:7.2,z:2.6,a:17.3},
- {f:1,n:'Mezzanine + passerelle',x:2.6,z:4.4,a:24.7},{f:1,n:'Salle d’eau + WC',x:2.6,z:6.5,a:10.9},{f:1,n:'Chambre 4 (parentale)',x:2.1,z:12.4,a:17.2},
+ {f:1,n:'Chambre 2',x:2.4,z:2,a:19.2},{f:1,n:'Chambre 3',x:7.2,z:2.6,a:19.2},
+ {f:1,n:'Mezzanine + passerelle',x:7.6,z:5,a:26.5},{f:1,n:'Salle d’eau + WC',x:2.3,z:6.9,a:13.3},{f:1,n:'Chambre 4 + dressing',x:2.1,z:12.4,a:28.5},
  {f:1,n:'Balcon chambre 4',x:2.15,z:15.35,a:5.6,ext:1},
- {f:1,n:'Balcon chambre 3',x:10.3,z:2,a:3.4,ext:1},{f:1,n:'Vide',x:7.4,z:9.8,a:51.8,v:1}];
+ {f:1,n:'Balcon chambre 3',x:10.3,z:2,a:3.4,ext:1},{f:1,n:'Vide',x:7.6,z:10.5,a:32.4,v:1}];
 const fmt=n=>n.toFixed(1).replace('.',',')+' m²';
 [0,1].forEach(f=>{const rs=ROOMS.filter(r=>r.f===f&&!r.v);const tot=rs.filter(r=>!r.ext).reduce((s,r)=>s+r.a,0);
  $('#tab'+f).innerHTML=rs.map(r=>`<tr class="${r.ext?'ext':''}"><td>${r.n}${r.ext?' (extérieur)':''}</td><td>${fmt(r.a)}</td></tr>`).join('')+
- (f?`<tr class="ext"><td>Vide (double hauteur)</td><td>${fmt(51.8)}</td></tr>`:'')+`<tr class="tot"><td>Total</td><td>${fmt(tot)}</td></tr>`});
+ (f?`<tr class="ext"><td>Vide (double hauteur)</td><td>${fmt(32.4)}</td></tr>`:'')+`<tr class="tot"><td>Total</td><td>${fmt(tot)}</td></tr>`});
 
 if(!window.THREE||!THREE.OrbitControls){$('#load').textContent='La 3D n’a pas pu se charger. Rechargez la page.';}
 else{
@@ -222,7 +222,7 @@ box(G0,4.05,5.35,0,.012,.05,2.75,M.tile);
 wall(G0,'x',0,-.1,X+.1,0,2.7,M.render,[[1,3,.9,2.2,'w'],[4.4,5.1,1.6,2.2,'w']]);
 wall(G0,'z',0,.1,D-.1,0,2.7,M.render,[[4.8,7.4,1.05,2.1,'w']]);
 /* Façade arrière (jardin) : baie du salon + porte vers la terrasse */
-wall(G0,'x',D,-.1,X+.1,0,2.7,M.render,[[.6,3.8,0,2.4,'w'],[4.3,5.15,0,2.3,'door']]);
+wall(G0,'x',D,-.1,X+.1,0,2.7,M.render,[[.6,3.8,0,2.4,'w'],[4.7,5.5,0,2.3,'door']]);
 /* Façade principale : porte d'entrée + grande baie vitrée double hauteur (3 vitres) */
 wall(G0,'z',X,.1,D-.1,0,2.7,M.render,[[1.6,2.6,0,2.3,'door'],[6.6,14.3,0,2.7,'w']]);
 mull(G0,'z',X,[9.17,11.73],0,2.7);
@@ -233,29 +233,28 @@ wall(G0,'x',2.8,4,6.65,0,2.7,M.render,[[4.15,4.95,0,2.1,'o'],[5.6,6.4,0,2.1,'o']
 wall(G0,'z',5.4,.1,2.8,0,2.7,M.render,[],.1);
 wall(G0,'z',6.6,.1,2.8,0,2.7,M.render,[],.1);
 /* Escalier droit contre le mur arrière, marches suspendues ; il arrive sur la passerelle */
-for(let i=1;i<=14;i++){const x0=5.25+(14-i)*.26;box(G0,x0,x0+.26,i*.2-.05,i*.2,D-.95,D-.05,M.floor)}
-{const st=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(3.64,2.8),.24,.04),M.dark);st.position.set(7.07,1.3,D-.08);st.rotation.z=-Math.atan2(2.8,3.64);G0.add(st)}
+for(let i=1;i<=14;i++){const x0=5.65+(14-i)*.26;box(G0,x0,x0+.26,i*.2-.05,i*.2,D-.95,D-.05,M.floor)}
+{const st=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(3.64,2.8),.24,.04),M.dark);st.position.set(7.47,1.3,D-.08);st.rotation.z=-Math.atan2(2.8,3.64);G0.add(st)}
 
 /* Étage : dalle 2,7 → 3,0, murs jusqu'à 5,7 */
 const slab=[M.render,M.render,M.floor,M.ceil,M.render,M.render];
-box(G1,-.1,X+.1,2.7,3,-.1,5.2,slab);box(G1,-.1,4.2,2.7,3,5.2,7.8,slab);box(G1,-.1,4.2,2.7,3,10.4,D+.1,slab);box(G1,4.2,5.2,2.7,3,5.2,D+.1,slab);
-box(G1,.05,4.15,3,3.012,5.25,7.75,M.tile);
+box(G1,-.1,X+.1,2.7,3,-.1,5.4,slab);box(G1,5.6,X+.1,2.7,3,5.4,6.4,slab);box(G1,-.1,5.6,2.7,3,5.4,D+.1,slab);
+box(G1,.05,4.55,3,3.012,5.45,8.25,M.tile);
 wall(G1,'x',0,-.1,X+.1,2.7,5.7,M.wood,[[1.2,3.6,3.9,5.3,'w'],[6,8.4,3.9,5.3,'w']]);
 wall(G1,'z',0,.1,D-.1,2.7,5.7,M.render);
 wall(G1,'x',D,-.1,X+.1,2.7,5.7,M.render,[[.6,3.6,3,5.3,'w']]);
 wall(G1,'z',X,.1,D-.1,2.7,5.7,M.wood,[[.9,3.1,3,5.3,'w'],[6.6,14.3,2.7,5.7,'w']]);
 mull(G1,'z',X,[9.17,11.73],2.7,5.7);seg(G1,'z',X,6.6,14.3,2.66,2.76,M.dark,.24);
 /* Chambres 2 et 3 côte à côte, même taille */
-wall(G1,'x',3.6,.1,X-.1,3,5.7,M.render,[[3.6,4.4,3,5.1,'o'],[5.2,6,3,5.1,'o']],.1);
-wall(G1,'z',4.8,.1,3.6,3,5.7,M.render,[],.1);
-/* Salle d'eau (douche à l'italienne) et chambre 4 */
-wall(G1,'x',5.2,.1,4.2,3,5.7,M.render,[[3.2,4,3,5.1,'o']],.1);
-wall(G1,'x',7.8,.1,4.2,3,5.7,M.render,[],.1);
-wall(G1,'z',4.2,5.2,7.8,3,5.7,M.render,[],.1);
-wall(G1,'x',10.4,.1,4.25,3,5.7,M.render,[],.1);
-wall(G1,'z',4.2,10.4,D-.1,3,5.7,M.render,[[11,11.9,3,5.1,'o']],.1);
+wall(G1,'x',4,.1,X-.1,3,5.7,M.render,[[3.8,4.6,3,5.1,'o'],[5,5.8,3,5.1,'o']],.1);
+wall(G1,'z',4.8,.1,4,3,5.7,M.render,[],.1);
+/* Salle d'eau (douche à l'italienne) puis suite parentale avec dressing */
+wall(G1,'x',5.4,.1,4.6,3,5.7,M.render,[[3.6,4.4,3,5.1,'o']],.1);
+wall(G1,'z',4.6,5.4,D-.1,3,5.7,M.render,[[10,10.9,3,5.1,'o']],.1);
+wall(G1,'x',8.3,.1,4.65,3,5.7,M.render,[],.1);
+wall(G1,'x',9.9,.1,3.2,3,5.7,M.render,[],.08);
 const rail=(ax,c,a0,a1)=>{seg(G1,ax,c,a0,a1,3,4.05,M.glass,.03);seg(G1,ax,c,a0,a1,4.05,4.1,M.dark,.06)};
-rail('x',5.2,5.2,X-.1);rail('z',5.2,5.2,D-1.1);rail('z',4.2,7.8,10.4);
+rail('x',6.4,5.6,X-.1);rail('z',5.6,6.4,D-1.1);
 const B0=D+.1,B1=D+1.6;
 box(G1,.3,4,2.78,3,B0,B1,M.render);box(G1,.35,3.95,3,3.02,B0,B1-.05,M.wood);
 rail('x',B1-.05,.3,4);[.33,3.97].forEach(x=>{seg(G1,'z',x,B0,B1-.05,3.02,4.05,M.glass,.03);seg(G1,'z',x,B0,B1-.05,4.05,4.1,M.dark,.06)});
@@ -282,12 +281,12 @@ fb(F0,0,9,9.4,0,1.1,5,5.4,M.plant);
 
 /* Meubles étage (base 3,0) */
 const U=3;
-fb(F1,U,.1,2.1,0,.45,1,2.6,M.bed);fb(F1,U,.1,.2,0,1,1,2.6,M.wood);fb(F1,U,4.2,4.75,0,2.2,.1,2,M.white);
+fb(F1,U,.1,2.1,0,.45,1.2,2.8,M.bed);fb(F1,U,.1,.2,0,1,1.2,2.8,M.wood);fb(F1,U,4.2,4.75,0,2.2,.1,2,M.white);
 fb(F1,U,6.2,7.8,0,.45,.1,2.1,M.bed);fb(F1,U,6.2,7.8,0,1,.1,.2,M.wood);fb(F1,U,4.85,5.4,0,2.2,.1,2,M.white);
-fb(F1,U,.1,2.1,0,.45,11.6,13.2,M.bed);fb(F1,U,.1,.2,0,1,11.6,13.2,M.wood);fb(F1,U,.2,2.4,0,2.2,10.45,11.05,M.white);
-fb(F1,U,.05,.65,0,2.2,3.65,5.15,M.white);
-fb(F1,U,.1,1.6,0,.05,5.3,7,M.white);seg(F1,'z',1.6,5.3,6.4,U,U+2,M.glass,.02);
-fb(F1,U,1.9,2.3,0,.42,5.3,5.85,M.white);fb(F1,U,2.6,4.1,0,.85,7.2,7.75,M.wood);
+fb(F1,U,.1,2.1,0,.45,11.6,13.2,M.bed);fb(F1,U,.1,.2,0,1,11.6,13.2,M.wood);fb(F1,U,.1,3.2,0,2.2,8.35,8.95,M.white);
+fb(F1,U,.05,.65,0,2.2,4.05,5.35,M.white);
+fb(F1,U,.1,1.8,0,.05,5.5,7.4,M.white);seg(F1,'z',1.8,5.5,6.6,U,U+2,M.glass,.02);
+fb(F1,U,2.2,2.6,0,.42,5.5,6.05,M.white);fb(F1,U,2.6,4.4,0,.85,7.7,8.25,M.wood);
 fb(F1,U,.8,1.3,.02,.5,D+.5,D+1,M.dark);fb(F1,U,2.9,3.4,.02,.5,D+.5,D+1,M.dark);
 
 /* Terrain */
@@ -317,7 +316,7 @@ function terrain(){
  dimW.textContent=`${String(W).replace('.',',')} m`;dimL.textContent=`${String(L).replace('.',',')} m`;
  const area=W*L;
  $('#sub').textContent=`Terrain ${String(W).replace('.',',')} × ${String(L).replace('.',',')} m · maison 9,6 × 14,5 m`;
- $('#tabT').innerHTML=[['Surface du terrain',Math.round(area)+' m²'],['Emprise de la maison','139 m² ('+Math.round(139.2/area*100)+' %)'],['Surface de plancher','≈ 227 m²']]
+ $('#tabT').innerHTML=[['Surface du terrain',Math.round(area)+' m²'],['Emprise de la maison','139 m² ('+Math.round(139.2/area*100)+' %)'],['Surface de plancher','≈ 246 m²']]
   .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
 }
 terrain();
