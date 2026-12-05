@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maison mezzanine 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, précis, architectural — une maquette d'atelier.
+   IDEA: la maquette d'architecte posée sur la table, qu'on démonte niveau par niveau.
+   PICTURE: la maison 3D sur son terrain, pleine largeur, dès le premier écran.
+   COLOUR and TYPE: enduit blanc, chêne, anthracite, vert jardin ; Archivo.
+   LAYOUT: titre court, maquette, barre d'outils, puis pièces, surfaces et terrain. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15171a);--ink:light-dark(#1d1f22,#eceae5);--mute:light-dark(#5f6268,#a3a6ab);--line:light-dark(#dcd8d0,#30333a);--card:light-dark(#ffffff,#1e2125);--acc:light-dark(#2f6b3f,#83c592)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px 0 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);max-width:34ch}
+</style>
+<header class="wrap top">
+  <div>
+    <h1>Maison moderne à mezzanine</h1>
+    <p id="sub">Terrain 15 × 50 m · rez-de-chaussée + étage · salon en double hauteur</p>
+  </div>
+  <p class="note">Maquette de conception : dimensions indicatives, à valider avec un architecte.</p>
+</header>
+
+<style>
+.stage{position:relative;height:clamp(380px,70vh,820px);border-radius:14px;overflow:hidden;background:#dfe7ec;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;background:rgba(255,255,255,.93);color:#1d1f22;font:600 13px/1.2 Archivo,sans-serif;padding:4px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.lbl span{font-weight:400;color:#5a5d62;margin-left:6px}
+.lbl.dim{background:#1d1f22;color:#fff}
+.lbl.void{background:rgba(47,107,63,.92);color:#fff}.lbl.void span{color:#dfeee2}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#45484d;font-weight:600}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#3d4045;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:6px}
+@media(max-width:600px){.hint{display:none}}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage">
+    <div id="load">Chargement de la maquette…</div>
+    <div id="labels"></div>
+    <div class="hint">Glisser pour tourner · molette ou pincer pour zoomer · clic droit ou deux doigts pour déplacer</div>
+  </div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{font-weight:600;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px}
+.chips label{display:inline-flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;font-size:15px}
+.chips input{width:20px;height:20px;accent-color:var(--acc)}
+.cut{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 8px;font-size:15px}
+.cut[hidden]{display:none}
+.cut input{width:min(360px,100%);accent-color:var(--acc);height:44px}
+</style>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Vues">
+      <button data-v="ext" aria-pressed="true">Extérieur</button>
+      <button data-v="rdc" aria-pressed="false">Rez-de-chaussée</button>
+      <button data-v="etage" aria-pressed="false">Étage</button>
+      <button data-v="coupe" aria-pressed="false">Coupe mezzanine</button>
+      <button data-v="terrain" aria-pressed="false">Terrain</button>
+    </div>
+    <div class="chips">
+      <label><input type="checkbox" id="tRoof" checked>Toit</label>
+      <label><input type="checkbox" id="tUpper" checked>Étage</label>
+      <label><input type="checkbox" id="tFurn" checked>Meubles</label>
+      <label><input type="checkbox" id="tLab" checked>Étiquettes</label>
+    </div>
+  </div>
+  <div class="cut" id="cutRow" hidden>
+    <label for="cutX">Position de la coupe</label>
+    <input type="range" id="cutX" min="1" max="8.8" step="0.1" value="6.3">
+    <span style="color:var(--mute);font-size:13px">Déplacez le plan pour voir la mezzanine au-dessus du salon</span>
+  </div>
+</main>
+
+<style>
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;padding:22px 0 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h2{font-size:22px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-bottom:0}
+tr.ext td{color:var(--mute)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.fields label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.fields input{width:110px;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.card p{margin:8px 0 0;font-size:15px;color:var(--mute)}
+</style>
+<section class="wrap info">
+  <div class="card"><h2>Rez-de-chaussée</h2><table id="tab0"></table></div>
+  <div class="card"><h2>Étage</h2><table id="tab1"></table></div>
+  <div class="card">
+    <h2>Terrain</h2>
+    <div class="fields">
+      <label for="inW">Largeur (m)<input id="inW" type="number" min="11" max="40" step="0.5" value="15"></label>
+      <label for="inL">Longueur (m)<input id="inL" type="number" min="24" max="100" step="0.5" value="50"></label>
+    </div>
+    <table id="tabT"></table>
+    <p>Dimensions provisoires : changez-les, la maquette se met à jour. Terrain d’angle : rue devant et rue à droite, bordées d’un mur de 3 m (la moitié de la hauteur de la maison) à 1 m de la façade. On entre par un portail dans le mur avant, puis par la porte principale sur la longueur gauche.</p>
+  </div>
+</section>
+
+<style>
+.prompt{padding:0 0 56px}
+.prompt h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
+.prompt p{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.pbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pbox pre{margin:0;padding:20px;white-space:pre-wrap;font:15px/1.6 Archivo,system-ui,sans-serif;max-height:420px;overflow:auto}
+.copy{position:absolute;top:10px;right:10px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+</style>
+<section class="wrap prompt">
+  <h2>Prompt pour continuer avec Claude</h2>
+  <p>Copiez ce texte, ouvrez une nouvelle discussion sur claude.ai (la version gratuite suffit), joignez le fichier index.html de cette page et collez le prompt.</p>
+  <div class="pbox">
+    <button class="copy" id="copyBtn" type="button">Copier</button>
+<pre id="promptTxt">Je travaille sur le plan d'une maison. Je te joins le fichier index.html : c'est une maquette 3D interactive (Three.js) de la maison. Lis-le en entier avant de répondre.
+
+Le projet :
+- Terrain d'angle de 15 m × 50 m (dimensions encore à confirmer), une rue devant et une rue sur le côté droit.
+- Le long de ces deux rues, un mur de 3 m de haut à 1 m de la maison. Aucune porte sur ces deux façades.
+- Maison moderne à toit plat de 9 m × 13,25 m, avec un rez-de-chaussée et un étage.
+- Façade principale (longueur gauche) : porte d'entrée et grande baie vitrée de 3 vitres sur toute la hauteur du salon.
+- Rez-de-chaussée : entrée, chambre 1, WC, rangement, cuisine ouverte avec îlot, salle à manger, salon en double hauteur, escalier contre le mur arrière du salon, porte vers le jardin à l'arrière.
+- Étage : mezzanine avec vue sur le salon, passerelle, chambres 2, 3 et 4 (environ 15 m² chacune), salle d'eau avec WC, balcon pour la chambre 3 (façade principale) et la chambre 4 (arrière).
+
+Ce que je veux :
+[Écris ici tes modifications ou tes idées]
+
+Modifie directement le fichier, garde le même style et les mêmes commandes (vues, coupe, étiquettes, dimensions du terrain), et renvoie-moi le fichier index.html complet mis à jour, avec la liste de ce qui a changé.</pre>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),lab=$('#labels');
+$('#copyBtn').addEventListener('click',async()=>{const b=$('#copyBtn'),t=$('#promptTxt').textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Copié ✓'}
+ catch(e){const r=document.createRange();r.selectNodeContents($('#promptTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texte sélectionné : Ctrl+C'}
+ setTimeout(()=>b.textContent='Copier',2500)});
+const ROOMS=[
+ {f:0,n:'Chambre 1',x:1.7,z:2.2,a:15.0},{f:0,n:'Entrée',x:7.7,z:2.2,a:14.4},{f:0,n:'WC',x:4.9,z:.9,a:5.4},
+ {f:0,n:'Rangement',x:4.9,z:2.6,a:4.8},{f:0,n:'Cuisine ouverte',x:2.1,z:6.6,a:17.2},{f:0,n:'Salle à manger',x:2.1,z:10.9,a:20.0},
+ {f:0,n:'Salon · double hauteur',x:7.3,z:7.3,a:42.5},
+ {f:1,n:'Chambre 2',x:1.7,z:2.2,a:15.0},{f:1,n:'Salle d’eau + WC',x:4.6,z:1.5,a:7.2},{f:1,n:'Chambre 3',x:7.4,z:2.6,a:14.1},
+ {f:1,n:'Mezzanine + passerelle',x:2.4,z:5.4,a:41.9},{f:1,n:'Chambre 4 (parentale)',x:2.1,z:11.4,a:15.1},
+ {f:1,n:'Balcon chambre 4',x:2.15,z:14.1,a:5.9,ext:1},
+ {f:1,n:'Balcon chambre 3',x:9.7,z:2.2,a:3.8,ext:1},{f:1,n:'Vide sur séjour',x:7.1,z:9.8,a:26.0,v:1}];
+const fmt=n=>n.toFixed(1).replace('.',',')+' m²';
+[0,1].forEach(f=>{const rs=ROOMS.filter(r=>r.f===f&&!r.v);const tot=rs.filter(r=>!r.ext).reduce((s,r)=>s+r.a,0);
+ $('#tab'+f).innerHTML=rs.map(r=>`<tr class="${r.ext?'ext':''}"><td>${r.n}${r.ext?' (extérieur)':''}</td><td>${fmt(r.a)}</td></tr>`).join('')+
+ (f?`<tr class="ext"><td>Vide au-dessus du salon</td><td>${fmt(26.0)}</td></tr>`:'')+`<tr class="tot"><td>Total</td><td>${fmt(tot)}</td></tr>`});
+
+if(!window.THREE||!THREE.OrbitControls){$('#load').textContent='La 3D n’a pas pu se charger. Rechargez la page.';}
+else{
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.localClippingEnabled=true;stage.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0xdfe7ec);S.fog=new THREE.Fog(0xdfe7ec,80,190);
+const C=new THREE.PerspectiveCamera(40,1,.1,400);
+const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*.495;O.minDistance=3;O.maxDistance=140;
+S.add(new THREE.HemisphereLight(0xffffff,0x8a8f80,.75));
+const sun=new THREE.DirectionalLight(0xfff3df,.95);sun.position.set(18,30,-14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:100});sun.shadow.bias=-.0005;S.add(sun,sun.target);
+
+const cut=new THREE.Plane(new THREE.Vector3(-1,0,0),0),HM=[];
+const mat=(c,o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,side:THREE.DoubleSide},o));HM.push(m);return m};
+const M={render:mat(0xf3f1ec),wood:mat(0xa8714a,{roughness:.7}),dark:mat(0x2a2c2f,{roughness:.5}),floor:mat(0xcfae84),ceil:mat(0xfafaf8),
+ tile:mat(0xd5d1ca),roof:mat(0x8c8f93),door:mat(0x3a2c22),white:mat(0xfbfbfa),sofa:mat(0x5d636a),bed:mat(0xe9e5dd),rug:mat(0xb7b0a3),
+ plant:mat(0x4f7d45),glass:mat(0x9fc3d6,{transparent:true,opacity:.28,roughness:.05,metalness:.1,depthWrite:false})};
+
+const house=new THREE.Group(),G0=new THREE.Group(),G1=new THREE.Group(),GR=new THREE.Group(),F0=new THREE.Group(),F1=new THREE.Group();
+G0.add(F0);G1.add(F1);house.add(G0,G1,GR);S.add(house);
+const T=.2;
+function box(g,x0,x1,y0,y1,z0,z1,m){const e=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
+ e.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);e.castShadow=m!==M.glass;e.receiveShadow=true;g.add(e);return e}
+function seg(g,ax,c,a0,a1,y0,y1,m,th=T){if(a1-a0<.01||y1-y0<.01)return;ax==='x'?box(g,a0,a1,y0,y1,c-th/2,c+th/2,m):box(g,c-th/2,c+th/2,y0,y1,a0,a1,m)}
+function wall(g,ax,c,a0,a1,y0,y1,m,ops=[],th=T){let cur=a0;
+ ops.forEach(([a,b,s,t,k])=>{seg(g,ax,c,cur,a,y0,y1,m,th);seg(g,ax,c,a,b,y0,s,m,th);seg(g,ax,c,a,b,t,y1,m,th);
+  if(k==='w'){seg(g,ax,c,a,b,s,t,M.glass,.03);const f=.05,d=th+.02;seg(g,ax,c,a,b,s,s+f,M.dark,d);seg(g,ax,c,a,b,t-f,t,M.dark,d);seg(g,ax,c,a,a+f,s,t,M.dark,d);seg(g,ax,c,b-f,b,s,t,M.dark,d)}
+  if(k==='door')seg(g,ax,c,a,b,s,t,M.door,.07);cur=b});
+ seg(g,ax,c,cur,a1,y0,y1,m,th)}
+const mull=(g,ax,c,ps,y0,y1)=>ps.forEach(p=>seg(g,ax,c,p-.03,p+.03,y0,y1,M.dark,T+.02));
+const fb=(g,y,x0,x1,h0,h1,z0,z1,m)=>box(g,x0,x1,y+h0,y+h1,z0,z1,m);
+
+/* Maison 9 × 13,25 m. Rez-de-chaussée : y 0 → 2,7 */
+const D=13.25;
+box(G0,-.1,9.1,-.25,0,-.1,D+.1,[M.render,M.render,M.floor,M.render,M.render,M.render]);
+box(G0,3.45,6.35,0,.012,.05,1.75,M.tile);
+/* Façade avant et façade droite (côté rues) : aucune porte */
+wall(G0,'x',0,-.1,9.1,0,2.7,M.render,[[1,2.8,.9,2.2,'w'],[4.7,5.5,1.6,2.2,'w']]);
+wall(G0,'z',0,.1,D-.1,0,2.7,M.render,[[5,7.6,1.05,2.1,'w']]);
+/* Façade arrière (jardin) : baie de la salle à manger + porte vers la terrasse */
+wall(G0,'x',D,-.1,9.1,0,2.7,M.render,[[.5,3.8,0,2.4,'w'],[4.3,5.15,0,2.3,'door']]);
+/* Façade principale : porte d'entrée + grande baie vitrée double hauteur (3 vitres) */
+wall(G0,'z',9,.1,D-.1,0,2.7,M.render,[[1.6,2.6,0,2.3,'door'],[6.6,13.05,0,2.7,'w']]);
+mull(G0,'z',9,[8.75,10.9],0,2.7);
+wall(G0,'z',3.4,.1,4.4,0,2.7,M.render,[[3.45,4.35,0,2.1,'o']],.1);
+wall(G0,'x',4.4,.1,3.45,0,2.7,M.render,[],.1);
+wall(G0,'z',6.4,.1,3.4,0,2.7,M.render,[[.5,1.3,0,2.1,'o']],.1);
+wall(G0,'x',1.8,3.4,6.4,0,2.7,M.render,[],.1);
+wall(G0,'x',3.4,3.4,6.45,0,2.7,M.render,[[4.4,5.2,0,2.1,'o']],.1);
+/* Escalier droit contre le mur arrière du salon, marches suspendues ; il arrive sur la passerelle */
+for(let i=1;i<=14;i++){const x0=5.2+(14-i)*.26;box(G0,x0,x0+.26,i*.2-.05,i*.2,D-.95,D-.05,M.floor)}
+{const st=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(3.64,2.8),.24,.04),M.dark);st.position.set(7.02,1.3,D-.08);st.rotation.z=-Math.atan2(2.8,3.64);G0.add(st)}
+
+/* Étage : dalle 2,7 → 3,0, murs jusqu'à 5,7 */
+const slab=[M.render,M.render,M.floor,M.ceil,M.render,M.render];
+box(G1,-.1,9.1,2.7,3,-.1,6.4,slab);box(G1,-.1,4.2,2.7,3,6.4,D+.1,slab);box(G1,4.2,5.2,2.7,3,6.4,D+.1,slab);
+box(G1,3.45,5.75,3,3.012,.05,2.95,M.tile);
+wall(G1,'x',0,-.1,9.1,2.7,5.7,M.wood,[[.6,2.8,3.9,5.3,'w'],[4,5.2,4.7,5.3,'w'],[6.6,8.4,3.9,5.3,'w']]);
+wall(G1,'z',0,.1,D-.1,2.7,5.7,M.render);
+wall(G1,'x',D,-.1,9.1,2.7,5.7,M.render,[[.6,3.6,3,5.3,'w']]);
+wall(G1,'z',9,.1,D-.1,2.7,5.7,M.wood,[[1,3.4,3,5.3,'w'],[6.6,13.05,2.7,5.7,'w']]);
+mull(G1,'z',9,[8.75,10.9],2.7,5.7);seg(G1,'z',9,6.6,13.05,2.66,2.76,M.dark,.24);
+wall(G1,'z',3.4,.1,4.4,3,5.7,M.render,[[3.3,4.2,3,5.1,'o']],.1);
+wall(G1,'x',4.4,.1,3.45,3,5.7,M.render,[],.1);
+wall(G1,'x',3,3.4,5.8,3,5.7,M.render,[[4.2,5,3,5.1,'o']],.1);
+wall(G1,'z',5.8,.1,4.4,3,5.7,M.render,[[3.3,4.2,3,5.1,'o']],.1);
+wall(G1,'x',4.4,5.75,8.9,3,5.7,M.render,[],.1);
+wall(G1,'x',9.65,.1,4.25,3,5.7,M.render,[[3,3.9,3,5.1,'o']],.1);
+wall(G1,'z',4.2,9.6,D-.1,3,5.7,M.render,[],.15);
+seg(G1,'x',6.4,5.2,8.9,3,4.05,M.glass,.03);seg(G1,'x',6.4,5.2,8.9,4.05,4.1,M.dark,.06);
+seg(G1,'z',5.2,6.4,D-1,3,4.05,M.glass,.02);seg(G1,'z',5.2,6.4,D-1,4.05,4.1,M.dark,.05);
+const B0=D+.1,B1=D+1.6;
+box(G1,.3,4,2.78,3,B0,B1,M.render);box(G1,.35,3.95,3,3.02,B0,B1-.05,M.wood);
+seg(G1,'x',B1-.05,.3,4,3.02,4.05,M.glass,.03);seg(G1,'x',B1-.05,.3,4,4.05,4.1,M.dark,.06);
+[.33,3.97].forEach(x=>{seg(G1,'z',x,B0,B1-.05,3.02,4.05,M.glass,.03);seg(G1,'z',x,B0,B1-.05,4.05,4.1,M.dark,.06)});
+/* Petit balcon de la chambre 3, sur la façade principale (abrite la porte d'entrée) */
+box(G1,9.1,10.3,2.78,3,.6,3.8,M.render);box(G1,9.1,10.28,3,3.02,.62,3.78,M.wood);
+seg(G1,'z',10.28,.6,3.8,3.02,4.05,M.glass,.03);seg(G1,'z',10.28,.6,3.8,4.05,4.1,M.dark,.06);
+[.62,3.78].forEach(z=>{seg(G1,'x',z,9.1,10.3,3.02,4.05,M.glass,.03);seg(G1,'x',z,9.1,10.3,4.05,4.1,M.dark,.06)});
+
+/* Toit plat avec débord */
+box(GR,-.35,9.35,5.7,5.98,-.35,D+.35,[M.dark,M.dark,M.roof,M.ceil,M.dark,M.dark]);
+
+/* Meubles RDC */
+fb(F0,0,.1,2.1,0,.45,1.4,3,M.bed);fb(F0,0,.1,.2,0,1,1.4,3,M.wood);fb(F0,0,.2,.6,0,.5,.9,1.3,M.wood);
+fb(F0,0,5.8,6.2,0,.42,.15,.75,M.white);fb(F0,0,7,8.4,0,.85,.1,.5,M.wood);
+fb(F0,0,.1,.75,0,.9,4.6,8.3,M.white);fb(F0,0,.1,.75,.9,.94,4.6,8.3,M.dark);fb(F0,0,.75,2.6,0,2.3,4.5,5.1,M.white);
+fb(F0,0,1.7,2.7,0,.9,5.8,7.8,M.wood);fb(F0,0,1.65,2.75,.9,.95,5.75,7.85,M.dark);
+[6.1,6.8,7.5].forEach(z=>fb(F0,0,2.95,3.3,0,.68,z-.17,z+.17,M.dark));
+fb(F0,0,1.1,3.1,.72,.77,10.1,11.6,M.wood);fb(F0,0,1.9,2.3,0,.72,10.6,11.1,M.dark);
+[[.65,10.4],[.65,11.3],[3.55,10.4],[3.55,11.3]].forEach(([x,z])=>fb(F0,0,x-.22,x+.22,0,.46,z-.22,z+.22,M.sofa));
+fb(F0,0,5.6,8.7,0,.012,7.3,11.7,M.rug);
+fb(F0,0,5.9,6.8,0,.42,8,10.8,M.sofa);fb(F0,0,5.9,6.12,.42,.82,8,10.8,M.sofa);fb(F0,0,6.8,7.8,0,.42,9.9,10.8,M.sofa);
+fb(F0,0,7.2,7.9,0,.35,8.4,9.6,M.wood);fb(F0,0,8.3,8.7,0,1.1,6.8,7.2,M.plant);
+
+/* Meubles étage (base 3,0) */
+const U=3;
+fb(F1,U,.1,2.1,0,.45,1.4,3,M.bed);fb(F1,U,.1,.2,0,1,1.4,3,M.wood);
+fb(F1,U,6.9,8.5,0,.45,.1,2.1,M.bed);fb(F1,U,6.9,8.5,0,1,.1,.2,M.wood);
+fb(F1,U,2.2,4.1,0,.45,10.6,12.4,M.bed);fb(F1,U,4,4.1,0,1.1,10.6,12.4,M.wood);fb(F1,U,.2,2,0,2.2,9.75,10.35,M.white);
+fb(F1,U,.1,.45,0,2,4.6,7.8,M.wood);fb(F1,U,.9,2.5,.72,.76,7.6,8.4,M.wood);fb(F1,U,1.4,1.9,0,.46,8.5,8.9,M.sofa);
+fb(F1,U,2.2,3.8,0,.42,6.8,7.6,M.sofa);
+fb(F1,U,3.55,3.95,0,.42,.15,.7,M.white);fb(F1,U,3.55,4.1,0,.85,1.6,2.8,M.wood);
+fb(F1,U,4.8,5.7,0,.05,.1,1.1,M.white);seg(F1,'x',1.1,4.8,5.7,U,U+2,M.glass,.02);
+fb(F1,U,.8,1.3,.02,.5,D+.5,D+1,M.dark);fb(F1,U,2.9,3.4,.02,.5,D+.5,D+1,M.dark);
+
+/* Terrain */
+const TG=new THREE.Group();S.add(TG);
+const tm=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
+const TM={g:tm(0x7aa257),g2:tm(0x8aa96c),road:tm(0x45484c),walk:tm(0xc9c4ba),pave:tm(0xb3ada2),deck:tm(0x9a6a43),hedge:tm(0x3f6a3a),wall:tm(0xe4e1da),cap:tm(0x2a2c2f),gate:tm(0x34373b)};
+const tb=(x0,x1,y0,y1,z0,z1,m)=>box(TG,x0,x1,y0,y1,z0,z1,m);
+let W=15,L=50,HX=-6.2;const HZ=1.3;
+const dimW=document.createElement('div'),dimL=document.createElement('div');dimW.className=dimL.className='lbl dim';lab.append(dimW,dimL);
+function terrain(){
+ TG.children.forEach(o=>o.geometry&&o.geometry.dispose());TG.clear();
+ /* Maison à 1 m des murs de clôture, côté rue avant et côté rue latérale droite */
+ HX=-W/2+1.3;house.position.set(HX,0,HZ);
+ tb(-70,70,-.2,-.07,-10,L+50,TM.g2);tb(-W/2,W/2,-.07,-.02,0,L,TM.g);
+ tb(-70,70,-.2,-.03,-10,-2,TM.road);tb(-70,70,-.2,.03,-2,0,TM.walk);
+ tb(-W/2-10,-W/2-2,-.2,-.03,-10,L+50,TM.road);tb(-W/2-2,-W/2,-.2,.03,0,L+50,TM.walk);
+ const pts=[[-W/2,0],[W/2,0],[W/2,L],[-W/2,L]].map(([x,z])=>new THREE.Vector3(x,.04,z));
+ TG.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff})));
+ const g0=HX+9.5,g1=W/2-.3,WH=3;
+ tb(-W/2,g0,0,WH,0,.2,TM.wall);tb(-W/2,g0,WH,WH+.08,-.03,.23,TM.cap);
+ if(g1<W/2){tb(g1,W/2,0,WH,0,.2,TM.wall);tb(g1,W/2,WH,WH+.08,-.03,.23,TM.cap)}
+ tb(g0,g1,.05,2.2,.06,.14,TM.gate);
+ tb(-W/2,-W/2+.2,0,WH,0,L,TM.wall);tb(-W/2-.03,-W/2+.23,WH,WH+.08,0,L,TM.cap);
+ tb(g0,g1,-.03,.02,.2,HZ+6.2,TM.pave);tb(HX+9.1,W/2-.3,-.02,.14,HZ+6.4,HZ+13.35,TM.deck);tb(HX+9.1,g0,-.03,.02,HZ+1.6,HZ+2.6,TM.pave);
+ tb(HX-.1,HX+9.1,-.02,.14,HZ+13.35,HZ+17.75,TM.deck);
+ sun.target.position.set(HX+4.5,0,HZ+6.6);sun.position.set(HX+22,30,HZ-8);
+ dimW.textContent=`${String(W).replace('.',',')} m`;dimL.textContent=`${String(L).replace('.',',')} m`;
+ const area=W*L,back=L-HZ-13.25;
+ $('#sub').textContent=`Terrain ${String(W).replace('.',',')} × ${String(L).replace('.',',')} m · rez-de-chaussée + étage · salon en double hauteur`;
+ $('#tabT').innerHTML=[['Surface du terrain',Math.round(area)+' m²'],['Emprise de la maison','119 m² ('+Math.round(119.25/area*100)+' %)'],
+  ['Surface de plancher','≈ 212 m²'],['Jardin à l’arrière',back.toFixed(1).replace('.',',')+' m de profondeur'],['Côté entrée (gauche)',(W/2-HX-9.1).toFixed(1).replace('.',',')+' m de large'],['Murs côté rues','3 m de haut, à 1 m de la maison']]
+  .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+terrain();
+
+ROOMS.forEach(r=>{r.el=document.createElement('div');r.el.className='lbl'+(r.v?' void':'');const b=document.createElement('b'),s=document.createElement('span');
+ b.textContent=r.n;s.textContent=fmt(r.a);r.el.append(b,s);lab.append(r.el)});
+
+let mode='ext';const st={roof:true,upper:true,furn:true,labels:true};let clipOn=false;
+const chk={roof:$('#tRoof'),upper:$('#tUpper'),furn:$('#tFurn'),labels:$('#tLab')};
+function apply(){GR.visible=st.roof;G1.visible=st.upper;F0.visible=F1.visible=st.furn;
+ for(const k in chk)chk[k].checked=st[k];
+ const on=mode==='coupe';if(on!==clipOn){clipOn=on;HM.forEach(m=>{m.clippingPlanes=on?[cut]:null;m.needsUpdate=true})}
+ cut.constant=HX+ +$('#cutX').value;$('#cutRow').hidden=!on;
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode))}
+for(const k in chk)chk[k].addEventListener('change',()=>{st[k]=chk[k].checked;apply()});
+$('#cutX').addEventListener('input',apply);
+
+let tw=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fly(p,t){const to=new THREE.Vector3(...p),tt=new THREE.Vector3(...t);
+ if(reduce){C.position.copy(to);O.target.copy(tt);return}
+ tw={p0:C.position.clone(),t0:O.target.clone(),p1:to,t1:tt,s:performance.now()}}
+function view(v){mode=v;const cx=HX+4.5,cz=HZ+6.6;
+ const P={ext:[1,1,[cx+17,7.5,cz-7],[cx,2.6,cz]],rdc:[0,0,[cx+7,15,cz+13],[cx,.5,cz]],etage:[0,1,[cx-7,17,cz+12],[cx,3,cz]],
+  coupe:[1,1,[cx+15,4.8,cz+3],[cx,2.8,cz]],terrain:[1,1,[W*.9+10,L*.95+8,-12],[0,0,L*.45]]}[v];
+ st.roof=!!P[0];st.upper=!!P[1];apply();fly(P[2],P[3])}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
+
+const num=(el,lo,hi,d)=>{const n=parseFloat(el.value);const v=isNaN(n)?d:Math.min(hi,Math.max(lo,n));el.value=v;return v};
+['#inW','#inL'].forEach(id=>$(id).addEventListener('change',()=>{W=num($('#inW'),11,40,15);L=num($('#inL'),24,100,50);terrain();apply();if(mode==='terrain')view('terrain')}));
+
+const v3=new THREE.Vector3();let vw=1,vh=1;
+function place(el,x,y,z,show){if(!show){el.style.display='none';return}
+ v3.set(x,y,z).project(C);if(v3.z>1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05){el.style.display='none';return}
+ el.style.display='';el.style.transform=`translate(${(v3.x+1)/2*vw}px,${(1-v3.y)/2*vh}px) translate(-50%,-50%)`}
+const ro=new ResizeObserver(()=>{vw=stage.clientWidth;vh=stage.clientHeight;R.setSize(vw,vh,false);C.aspect=vw/vh;C.updateProjectionMatrix()});ro.observe(stage);
+
+function loop(now){requestAnimationFrame(loop);
+ if(tw){const k=Math.min(1,(now-tw.s)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;C.position.lerpVectors(tw.p0,tw.p1,e);O.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}
+ O.update();R.render(S,C);
+ ROOMS.forEach(r=>{const wx=HX+r.x;let sh=st.labels&&(r.f===0?(!G1.visible||mode==='coupe'):(G1.visible&&(!GR.visible||mode==='coupe')));
+  if(mode==='coupe'&&wx>cut.constant)sh=false;place(r.el,wx,r.f?3.4:.4,HZ+r.z,sh)});
+ const dims=st.labels&&(mode==='ext'||mode==='terrain');place(dimW,0,.1,-1,dims);place(dimL,W/2+.9,.1,L/2,dims)}
+view('ext');C.position.copy(tw?tw.p1:C.position);O.target.copy(tw?tw.t1:O.target);tw=null;
+$('#load').remove();requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
