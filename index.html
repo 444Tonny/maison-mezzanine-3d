@@ -131,15 +131,17 @@ tr.ext td{color:var(--mute)}
 .prompt h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
 .prompt p{color:var(--mute);margin:0 0 14px;max-width:70ch}
 .pbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.pbox pre{margin:0;padding:20px;white-space:pre-wrap;font:15px/1.6 Archivo,system-ui,sans-serif;max-height:420px;overflow:auto}
-@media(max-width:600px){.pbox pre{padding:60px 14px 14px;font-size:14px;max-height:320px}.card h2{font-size:19px}table{font-size:14px}}
-.copy{position:absolute;top:10px;right:10px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.pbox pre{margin:0;padding:64px 20px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 Archivo,system-ui,sans-serif;max-height:420px;overflow:auto}
+@media(max-width:600px){.pbox pre{padding:64px 14px 14px;font-size:14px;max-height:320px}.card h2{font-size:19px}table{font-size:14px}}
+.pact{position:absolute;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.copy.open{background:#c96442;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.copy{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 </style>
 <section class="wrap prompt">
   <h2>Prompt pour continuer avec Claude</h2>
-  <p>Copiez-le dans une nouvelle discussion sur claude.ai et ajoutez vos idées.</p>
+  <p>Cliquez sur « Ouvrir dans Claude » (le prompt est déjà rempli), ou copiez-le. Ajoutez ensuite vos idées.</p>
   <div class="pbox">
-    <button class="copy" id="copyBtn" type="button">Copier</button>
+    <div class="pact"><a class="copy open" id="openClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir dans Claude</a><button class="copy" id="copyBtn" type="button">Copier</button></div>
 <pre id="promptTxt">Je participe au plan d'une maison avec un ami. Sa maquette 3D interactive est en ligne ici :
 https://444tonny.github.io/maison-mezzanine-3d/
 Le code complet (un seul fichier HTML, en Three.js) est ici, public :
@@ -169,6 +171,7 @@ Ce que j'attends de toi :
 {
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),lab=$('#labels');
+$('#openClaude').href='https://claude.ai/new?q='+encodeURIComponent($('#promptTxt').textContent);
 $('#copyBtn').addEventListener('click',async()=>{const b=$('#copyBtn'),t=$('#promptTxt').textContent;
  try{await navigator.clipboard.writeText(t);b.textContent='Copié ✓'}
  catch(e){const r=document.createRange();r.selectNodeContents($('#promptTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texte sélectionné : Ctrl+C'}
